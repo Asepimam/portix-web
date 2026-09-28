@@ -51,6 +51,7 @@ export default function Hero() {
 
       <div className="relative mx-auto max-w-6xl px-6">
         <div className="grid items-center gap-12 lg:grid-cols-2">
+
           {/* Left: copy */}
           <div className="animate-fade-up">
             <Tag
@@ -71,32 +72,30 @@ export default function Hero() {
               level={1}
               style={{
                 color: '#fff',
-                fontSize: 'clamp(2.25rem, 5vw, 3.75rem)',
+                fontSize: 'clamp(2rem, 4.5vw, 3.25rem)',
                 lineHeight: 1.1,
                 letterSpacing: '-0.02em',
                 margin: 0,
                 fontWeight: 700,
               }}
             >
-              Portix — the native SSH client
-              <br />
-              <span className="text-gradient">built with Rust, powered by Flutter.</span>
+              SSH client built with Rust,{' '}
+              <span className="text-gradient">powered by Flutter.</span>
             </Title>
 
             <Paragraph
               style={{
-                marginTop: 24,
-                maxWidth: 460,
-                fontSize: 18,
+                marginTop: 20,
+                fontSize: 16,
                 lineHeight: 1.7,
                 color: '#94a3b8',
+                marginBottom: 0,
               }}
             >
-              Portix is a modern, cross-platform SSH client with a native Rust engine,
-              multi-tab terminals, split workspaces, and a built-in SFTP file manager.
+              Multi-tab terminals, split workspaces, and built-in SFTP — all in one native app.
             </Paragraph>
 
-            <Space size="middle" wrap style={{ marginTop: 32 }}>
+            <Space size="middle" wrap style={{ marginTop: 28 }}>
               <Button
                 type="primary"
                 size="large"
@@ -124,14 +123,14 @@ export default function Hero() {
               </Button>
             </Space>
 
-            <Space size="large" style={{ marginTop: 40 }} split={<span style={{ color: '#475569' }}>·</span>}>
-              <span style={{ color: '#64748b', fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <Space size="large" style={{ marginTop: 32 }} split={<span style={{ color: '#475569' }}>·</span>}>
+              <span style={{ color: '#64748b', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 <CodeOutlined /> Multi-tab
               </span>
-              <span style={{ color: '#64748b', fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ color: '#64748b', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 <BranchesOutlined /> Split view
               </span>
-              <span style={{ color: '#64748b', fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ color: '#64748b', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                 <DatabaseOutlined /> Rust engine
               </span>
             </Space>
@@ -139,20 +138,22 @@ export default function Hero() {
 
           {/* Right: terminal image */}
           <div className="animate-fade-up" style={{ animationDelay: '200ms' }}>
-            <div style={{ position: 'relative', maxWidth: 448, margin: '0 auto' }}>
+            <div
+              style={{
+                borderRadius: 16,
+                overflow: 'hidden',
+                border: '1px solid rgba(255,255,255,0.08)',
+                boxShadow: '0 40px 80px -16px rgba(0,0,0,0.8), 0 0 120px -24px rgba(16,185,129,0.12)',
+              }}
+            >
               <img
                 src="/ssh/ssh.png"
-                alt="Terminal"
-                style={{
-                  width: '100%',
-                  height: 'auto',
-                  borderRadius: 12,
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)',
-                }}
+                alt="Portix SSH Terminal"
+                style={{ width: '100%', height: 'auto', display: 'block' }}
               />
             </div>
           </div>
+
         </div>
       </div>
     </section>
