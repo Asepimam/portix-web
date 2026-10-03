@@ -6,10 +6,18 @@ import {
   DownloadOutlined,
 } from '@ant-design/icons';
 import { Button, Space, Tag, Typography } from 'antd';
+import { useReleases } from '@/hooks/useReleases';
+import { PLATFORM_META, detectOS, getPortixPlatforms } from './portixPlatforms';
 
 const { Title, Paragraph } = Typography;
 
 export default function Hero() {
+  const { latestStable, version, loading } = useReleases();
+  const os = detectOS();
+  const platform = os
+    ? getPortixPlatforms(version, latestStable ?? undefined)[PLATFORM_META.findIndex((m) => m.id === os)]
+    : null;
+
   return (
     <section
       id="top"
@@ -99,11 +107,12 @@ export default function Hero() {
               <Button
                 type="primary"
                 size="large"
-                href="#download"
-                icon={<DownloadOutlined />}
+                href={platform?.primary.href ?? '#download'}
+                loading={loading && !!platform}
+                icon={platform?.icon ?? <DownloadOutlined />}
                 style={{ fontWeight: 600, height: 48, paddingInline: 24, boxShadow: '0 0 40px -8px rgba(16,185,129,0.4)' }}
               >
-                Download
+                {platform ? `Download for ${platform.name}` : 'Download'}
               </Button>
               <Button
                 size="large"
@@ -122,6 +131,13 @@ export default function Hero() {
                 Get Started
               </Button>
             </Space>
+
+            <Paragraph style={{ marginTop: 12, marginBottom: 0, fontSize: 13, color: '#64748b' }}>
+              {platform && !loading && `${version} · `}
+              <a href="#download" style={{ color: '#34d399' }}>
+                Other platforms & releases
+              </a>
+            </Paragraph>
 
             <Space size="large" style={{ marginTop: 32 }} split={<span style={{ color: '#475569' }}>·</span>}>
               <span style={{ color: '#64748b', fontSize: 13, display: 'inline-flex', alignItems: 'center', gap: 5 }}>

@@ -218,3 +218,13 @@ export function getReleaseAssetLinks(release: Release): ReleaseAssetLink[] {
   }
   return links;
 }
+
+/** Best-effort OS of the visitor. Mobile/unknown → null (no desktop build). */
+export function detectOS(): PlatformId | null {
+  const ua = navigator.userAgent;
+  if (/android|iphone|ipad|ipod/i.test(ua)) return null;
+  if (/mac/i.test(ua)) return "macos";
+  if (/win/i.test(ua)) return "windows";
+  if (/linux|x11|cros/i.test(ua)) return "linux";
+  return null;
+}
