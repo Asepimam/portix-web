@@ -131,7 +131,7 @@ function Hero({ release }: { release: Release | null }) {
 
 function Features() {
   return (
-    <section id="features" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+    <section id="features" className="mx-auto max-w-6xl px-4 py-16 sm:py-24 sm:px-6">
       <h2 className="text-2xl font-semibold text-white">What it does</h2>
       <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
         {FEATURES.map((f) => (
@@ -164,7 +164,7 @@ function Extensions() {
   const shown = list?.filter((e) => matches(e, query)) ?? [];
   return (
     <section id="extensions" className="border-t border-ink-600/60">
-      <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-xl">
             <h2 className="text-2xl font-semibold text-white">Extensions</h2>
@@ -270,7 +270,7 @@ function ExtensionRow({ e }: { e: Extension }) {
 function Download({ release, failed }: { release: Release | null; failed: boolean }) {
   return (
     <section id="download" className="border-t border-ink-600/60 bg-ink-900">
-      <div className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24 sm:px-6">
         <h2 className="text-2xl font-semibold text-white">Download</h2>
         <p className="mt-3 text-slate-400">
           {release ? (
@@ -310,7 +310,7 @@ function Download({ release, failed }: { release: Release | null; failed: boolea
           })}
         </ul>
 
-        <div className="mt-10 grid gap-8 text-sm leading-relaxed text-slate-400 md:grid-cols-2">
+        <div className="mt-10 grid grid-cols-1 gap-8 text-sm leading-relaxed text-slate-400 md:grid-cols-2 [&>*]:min-w-0">
           <div>
             <h3 className="font-semibold text-white">Install on Linux</h3>
             <pre className="mt-3 overflow-x-auto rounded-md border border-ink-600 bg-ink-950 p-4 font-mono text-xs text-slate-300">
@@ -335,21 +335,37 @@ sudo dnf install ./portix-*.x86_64.rpm   # Fedora`}
   );
 }
 
+const THANKS = [
+  { name: 'gpui', by: 'Zed Industries', href: 'https://github.com/zed-industries/zed/tree/main/crates/gpui' },
+  { name: 'alacritty_terminal', by: 'the Alacritty project', href: 'https://github.com/alacritty/alacritty' },
+  { name: 'russh', by: 'its contributors', href: 'https://github.com/Eugeny/russh' },
+  { name: 'russh-sftp', by: 'its contributors', href: 'https://github.com/AspectUnk/russh-sftp' },
+  { name: 'Wasmtime', by: 'the Bytecode Alliance', href: 'https://github.com/bytecodealliance/wasmtime' },
+  { name: 'Tokio', by: 'the Tokio project', href: 'https://github.com/tokio-rs/tokio' },
+  { name: 'Serde', by: 'its contributors', href: 'https://github.com/serde-rs/serde' },
+];
+
 function Footer() {
   return (
     <footer className="border-t border-ink-600/60">
-      <div className="mx-auto max-w-6xl px-4 py-10 text-sm text-slate-500 sm:px-6">
-        <p>
-          Portix is open source under Apache-2.0. The source is on{' '}
-          <a href={GITHUB} className="text-slate-300 hover:text-white">GitHub</a>.
-        </p>
-        <p className="mt-2">
-          Built on{' '}
-          <a href="https://github.com/zed-industries/zed/tree/main/crates/gpui" className="text-slate-300 hover:text-white">gpui</a>{' '}
-          by Zed Industries and{' '}
-          <a href="https://github.com/alacritty/alacritty" className="text-slate-300 hover:text-white">alacritty_terminal</a>{' '}
-          by the Alacritty project, with thanks.
-        </p>
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-slate-500 sm:px-6 md:grid-cols-[1fr_2fr]">
+        <div>
+          <p>&copy; {new Date().getFullYear()} Portix. Open source under Apache-2.0.</p>
+          <p className="mt-2">
+            The source is on{' '}
+            <a href={GITHUB} className="text-slate-300 hover:text-white">GitHub</a>.
+          </p>
+        </div>
+        <div>
+          <p>Portix is built on the work of others. Thank you to:</p>
+          <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
+            {THANKS.map((t) => (
+              <li key={t.name}>
+                <a href={t.href} className="text-slate-300 hover:text-white">{t.name}</a> by {t.by}
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </footer>
   );
