@@ -81,8 +81,10 @@ function Header() {
 
 function Hero({ release }: { release: Release | null }) {
   const os = visitorOs();
-  // Linux has several packages: send people to the table to pick one.
+  // Linux has several packages: send people to the table to pick one. A browser does not
+  // say reliably which Mac it runs on: the button is for Apple silicon, Intel has a link.
   const pkg = os && os !== 'linux' ? PACKAGES.find((p) => p.os === os) : undefined;
+  const intel = os === 'macos' ? assetFor(release, PACKAGES[1]) : undefined;
   const asset = pkg && assetFor(release, pkg);
   return (
     <section id="top" className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24">
@@ -98,7 +100,7 @@ function Hero({ release }: { release: Release | null }) {
             href={asset?.browser_download_url ?? '#download'}
             className="rounded-md bg-accent px-5 py-3 font-semibold text-ink-950 hover:bg-green-400"
           >
-            {os ? `Download for ${OS_NAME[os]}` : 'Download'}
+            {os === 'macos' ? 'Download for Mac (Apple silicon)' : os ? `Download for ${OS_NAME[os]}` : 'Download'}
           </a>
           <a href="#download" className="rounded-md border border-ink-600 px-5 py-3 font-semibold text-white hover:bg-ink-800">
             All downloads
@@ -106,6 +108,14 @@ function Hero({ release }: { release: Release | null }) {
         </div>
         <p className="mt-4 text-sm text-slate-500">
           {release ? `${release.tag_name} · ` : ''}Apache-2.0
+          {intel && intel.name.includes('-intel') && (
+            <>
+              {' · '}
+              <a href={intel.browser_download_url} className="underline hover:text-white">
+                Mac with Intel?
+              </a>
+            </>
+          )}
         </p>
       </div>
       <img
@@ -304,7 +314,8 @@ function Download({ release, failed }: { release: Release | null; failed: boolea
           <div>
             <h3 className="font-semibold text-white">Install on Linux</h3>
             <pre className="mt-3 overflow-x-auto rounded-md border border-ink-600 bg-ink-950 p-4 font-mono text-xs text-slate-300">
-{`sudo apt install ./portix_*_amd64.deb    # Debian, Ubuntu
+{`chmod +x Portix-*.AppImage && ./Portix-*.AppImage   # any Linux
+sudo apt install ./portix_*_amd64.deb    # Debian, Ubuntu
 sudo dnf install ./portix-*.x86_64.rpm   # Fedora`}
             </pre>
             <p className="mt-3">

@@ -17,8 +17,12 @@ export type Package = {
 
 /** One row per file CI attaches to a release, in the order they are shown. */
 export const PACKAGES: Package[] = [
-  { os: 'macos', system: 'macOS', detail: 'Apple silicon and Intel, macOS 12+', match: (n) => n.endsWith('.dmg') },
+  // Since 0.1.2 a .dmg per architecture; an older release has one universal .dmg for both.
+  { os: 'macos', system: 'macOS', detail: 'Apple silicon (M1 and later), macOS 12+', match: (n) => n.endsWith('-macos-apple-silicon.dmg') || n.endsWith('-macos-universal.dmg') },
+  { os: 'macos', system: 'macOS', detail: 'Intel, macOS 12+', match: (n) => n.endsWith('-macos-intel.dmg') || n.endsWith('-macos-universal.dmg') },
   { os: 'windows', system: 'Windows', detail: 'Windows 10 and 11, x64', match: (n) => n.endsWith('-setup.exe') },
+  { os: 'linux', system: 'Any Linux', detail: 'AppImage, x86_64, no install', match: (n) => n.endsWith('-linux-x86_64.AppImage') },
+  { os: 'linux', system: 'Any Linux', detail: 'AppImage, ARM64, no install', match: (n) => n.endsWith('-linux-aarch64.AppImage') },
   { os: 'linux', system: 'Ubuntu, Debian', detail: '.deb, x86_64', match: (n) => n.endsWith('_amd64.deb') },
   { os: 'linux', system: 'Ubuntu, Debian', detail: '.deb, ARM64', match: (n) => n.endsWith('_arm64.deb') },
   { os: 'linux', system: 'Fedora, RHEL, openSUSE', detail: '.rpm, x86_64', match: (n) => n.endsWith('.x86_64.rpm') },
