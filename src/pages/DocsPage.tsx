@@ -101,7 +101,7 @@ terminal_themes = ["themes/my-theme.json"]
 label = "Logs"
 icon = "icons/logs.svg"      # rail icon; fill="currentColor" follows the rail's colors
 compact = true               # smaller built-in nodes (default false)
-console = true               # a Console bar at the view's foot (default false; Portix 0.1.18)
+console = true               # a Console bar at the view's foot (default false; Portix 0.1.18+)
 
 # Capabilities: what it may do beyond its own files.
 [[capabilities]]
@@ -429,12 +429,12 @@ cp target/wasm32-wasip2/release/<crate>.wasm extension.wasm`}</Code>
               error.
             </p>
             <Table
-              head={['Interface', 'What it does', 'Needs', 'Since']}
+              head={['Interface', 'What it does', 'Needs', 'Portix']}
               rows={HOST_API.map(([name, what, needs, since]) => [
                 <C>{name}</C>,
                 what,
                 needs === '—' ? <span className="text-slate-500">—</span> : <C>{needs}</C>,
-                since ? `Portix ${since}` : '',
+                since ? `${since}+` : 'All',
               ])}
             />
           </Section>
