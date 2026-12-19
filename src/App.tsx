@@ -20,25 +20,44 @@ const FEATURES = [
   {
     title: 'Servers',
     points: [
-      'Profiles in a grid or a list, grouped and tagged',
+      'Profiles in a grid or a list, grouped, colored and tagged',
+      'Import from ~/.ssh/config, a CSV sheet, PuTTY, MobaXterm or SecureCRT',
       'Jump hosts, and host keys checked before you trust a server',
-      'Passwords in Keychain, the Secret Service or Credential Manager',
+      'Passwords in Keychain, the Secret Service or Credential Manager, never in the import',
     ],
   },
   {
     title: 'Terminals',
     points: [
       'Split a tab into 2, 3 or 4 panes, and type into all at once',
-      'Themes such as Dracula, and a see-through background',
-      'Scroll back and select text while logs keep running',
+      'Workspaces you can name, and drag a tab onto a pane to split it',
+      'Themes such as Dracula, light or dark, and one of its own per profile',
+      'Find in the output, zoom, and select by word, line or rectangle while logs run',
     ],
   },
   {
     title: 'Files',
     points: [
-      'Browse, upload, download and rename over SFTP',
-      'Open a remote file in a local app',
+      'Browse, upload, download, rename and change permissions, with a transfer queue',
+      'Search below a remote folder, with paths completed as you type',
+      'Edit in a local app; each save shows a diff and asks before it uploads',
       'The local copy is deleted and locked when you disconnect',
+    ],
+  },
+  {
+    title: 'Tunnels',
+    points: [
+      'Local, remote and dynamic (SOCKS) port forwards, as ssh -L, -R and -D',
+      'Pick a server and a service such as PostgreSQL; the port is chosen for you',
+      'Start and stop each one from its row, and see when one drops',
+    ],
+  },
+  {
+    title: 'Cloud storage',
+    points: [
+      'S3 and S3-compatible storage: AWS, MinIO, Cloudflare R2, Wasabi',
+      'WebDAV, such as Nextcloud or a NAS at home',
+      'Opened in the same Files window, listed beside your SSH profiles',
     ],
   },
   {
@@ -46,9 +65,16 @@ const FEATURES = [
     points: [
       'Install tools and themes from the Store',
       'Kubernetes: workloads and every pod\'s logs; redeploy and scale only once you confirm',
-      'Each extension runs sandboxed, with only the access you accept',
+      'Extensions can call HTTP, gRPC, WebSockets and event streams, and keep secrets in the keychain',
+      'Each one runs sandboxed in WebAssembly, with only the access you accept',
     ],
   },
+];
+
+const EXTRAS = [
+  { title: 'Updates itself', text: 'A new release downloads, is checked against its SHA-256, and starts when you press Relaunch.' },
+  { title: 'Light, dark or system', text: 'Pick how Portix looks on first start, and change it any time from View → Appearance.' },
+  { title: 'Demo mode', text: 'portix --demo runs the whole app on sample servers: no network, no passwords, none of your files.' },
 ];
 
 function useRelease() {
@@ -93,7 +119,8 @@ function Hero({ release }: { release: Release | null }) {
           SSH terminals and SFTP files, in one native app.
         </h1>
         <p className="mt-5 text-lg leading-relaxed text-slate-400">
-          Portix is a free, open-source SSH client written in Rust. It runs on macOS, Linux and Windows.
+          Portix is a free, open-source SSH client written in Rust, with port forwarding, S3 and WebDAV storage, and
+          sandboxed extensions. It runs on macOS, Linux and Windows.
         </p>
         <div className="mt-8 flex flex-wrap items-center gap-3">
           <a
@@ -133,7 +160,7 @@ function Features() {
   return (
     <section id="features" className="mx-auto max-w-6xl px-4 py-16 sm:py-24 sm:px-6">
       <h2 className="text-2xl font-semibold text-white">What it does</h2>
-      <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-10 grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {FEATURES.map((f) => (
           <div key={f.title}>
             <h3 className="font-semibold text-white">{f.title}</h3>
@@ -142,6 +169,14 @@ function Features() {
                 <li key={p}>{p}</li>
               ))}
             </ul>
+          </div>
+        ))}
+      </div>
+      <div className="mt-14 grid gap-x-10 gap-y-6 border-t border-ink-600/60 pt-10 sm:grid-cols-2 lg:grid-cols-3">
+        {EXTRAS.map((x) => (
+          <div key={x.title}>
+            <h3 className="text-sm font-semibold text-white">{x.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-slate-400">{x.text}</p>
           </div>
         ))}
       </div>
