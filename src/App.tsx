@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import {
   PACKAGES,
   RELEASES_URL,
-  REPO,
   assetFor,
   latestRelease,
   megabytes,
@@ -10,9 +9,10 @@ import {
   type Os,
   type Release,
 } from './release';
-import { STORE_REPO, fileName, httpsOnly, kilobytes, matches, storeExtensions, type Extension } from './store';
-
-const GITHUB = `https://github.com/${REPO}`;
+import { STORE_REPO } from './store';
+import { Shell, SDK_REPO } from './site';
+import { ExtensionCard } from './extensions';
+import { useExtensions } from './useExtensions';
 
 const OS_NAME: Record<Os, string> = { macos: 'macOS', windows: 'Windows', linux: 'Linux' };
 
@@ -84,25 +84,6 @@ function useRelease() {
     latestRelease().then(setRelease, () => setFailed(true));
   }, []);
   return { release, failed };
-}
-
-function Header() {
-  return (
-    <header className="border-b border-ink-600/60">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-        <a href="#top" className="flex items-center gap-2.5 font-semibold text-white">
-          <img src="/portix-icon.png" alt="" className="h-7 w-7" />
-          Portix
-        </a>
-        <nav className="flex items-center gap-5 text-sm sm:gap-7">
-          <a href="#features" className="hidden hover:text-white sm:inline">Features</a>
-          <a href="#extensions" className="hover:text-white">Extensions</a>
-          <a href="#download" className="hover:text-white">Download</a>
-          <a href={GITHUB} className="hover:text-white">GitHub</a>
-        </nav>
-      </div>
-    </header>
-  );
 }
 
 function Hero({ release }: { release: Release | null }) {
@@ -184,19 +165,8 @@ function Features() {
   );
 }
 
-function useExtensions() {
-  const [list, setList] = useState<Extension[] | null>(null);
-  const [failed, setFailed] = useState(false);
-  useEffect(() => {
-    storeExtensions().then(setList, () => setFailed(true));
-  }, []);
-  return { list, failed };
-}
-
 function Extensions() {
   const { list, failed } = useExtensions();
-  const [query, setQuery] = useState('');
-  const shown = list?.filter((e) => matches(e, query)) ?? [];
   return (
     <section id="extensions" className="border-t border-ink-600/60">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24 sm:px-6">
@@ -204,19 +174,18 @@ function Extensions() {
           <div className="max-w-xl">
             <h2 className="text-2xl font-semibold text-white">Extensions</h2>
             <p className="mt-3 text-slate-400">
-              The same list as the Store inside Portix. Install from the app, or download a package and install it by hand.
+              Add tools and terminal themes from the Store. Each extension runs sandboxed in WebAssembly, with only the
+              access you accept when you install it.
             </p>
           </div>
-          <label className="w-full sm:w-80">
-            <span className="sr-only">Search extensions</span>
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search extensions"
-              className="w-full rounded-md border border-ink-600 bg-ink-950 px-3 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-accent"
-            />
-          </label>
+          <div className="flex flex-wrap gap-3">
+            <a href="/extensions/" className="rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-ink-950 hover:bg-green-400">
+              Browse all extensions
+            </a>
+            <a href="/docs/" className="rounded-md border border-ink-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-ink-800">
+              Build your own
+            </a>
+          </div>
         </div>
 
         {failed ? (
@@ -226,79 +195,28 @@ function Extensions() {
           </p>
         ) : !list ? (
           <p className="mt-8 text-slate-400">Loading the Store…</p>
-        ) : shown.length === 0 ? (
-          <p className="mt-8 text-slate-400">Nothing matches “{query.trim()}”.</p>
         ) : (
-          <ul className="mt-8 divide-y divide-ink-600 rounded-lg border border-ink-600 bg-ink-900">
-            {shown.map((e) => (
-              <ExtensionRow key={e.id} e={e} />
-            ))}
-          </ul>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {/* Tools first: a theme says less about what an extension can do. */}
+            {[...list]
+              .sort((a, b) => Number(a.provides.includes('Themes')) - Number(b.provides.includes('Themes')))
+              .slice(0, 3)
+              .map((e) => (
+                <ExtensionCard key={e.id} e={e} />
+              ))}
+          </div>
         )}
-
-        <div className="mt-10 max-w-3xl text-sm leading-relaxed text-slate-400">
-          <h3 className="font-semibold text-white">Install a downloaded package</h3>
-          <ol className="mt-3 list-decimal space-y-2 pl-5">
-            <li>Check the file against the SHA-256 shown for it, then unpack it into a folder of its own:</li>
-          </ol>
-          <pre className="mt-3 overflow-x-auto rounded-md border border-ink-600 bg-ink-950 p-4 font-mono text-xs text-slate-300">
-{`shasum -a 256 name-1.0.0.tar.gz               # macOS, Linux
-certutil -hashfile name-1.0.0.tar.gz SHA256   # Windows
-
-mkdir name
-tar -xzf name-1.0.0.tar.gz -C name            # tar comes with Windows 10 and 11`}
-          </pre>
-          <ol start={2} className="mt-3 list-decimal space-y-2 pl-5">
-            <li>
-              In Portix, open Extensions, choose <span className="text-slate-200">Install Dev Extension</span> and pick that
-              folder. Portix shows what the extension asks to do before it is turned on.
-            </li>
-          </ol>
-        </div>
+        {list && list.length > 3 && (
+          <p className="mt-6 text-sm text-slate-500">
+            And {list.length - 3} more on the <a href="/extensions/" className="text-accent hover:underline">Extensions page</a>.
+          </p>
+        )}
+        <p className="mt-6 text-sm text-slate-500">
+          Written in Rust with the <a href={SDK_REPO} className="text-slate-300 hover:text-white">portix-extension</a> kit:
+          a theme needs no code, a view is a WebAssembly component.
+        </p>
       </div>
     </section>
-  );
-}
-
-function ExtensionRow({ e }: { e: Extension }) {
-  const download = httpsOnly(e.download);
-  const source = httpsOnly(e.repository);
-  return (
-    <li className="flex flex-col gap-4 px-4 py-5 sm:flex-row sm:items-start sm:gap-8 sm:px-5">
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h3 className="font-semibold text-white">{e.name}</h3>
-          <span className="text-sm text-slate-500">{e.version}</span>
-          {e.authors.length > 0 && <span className="text-sm text-slate-500">by {e.authors.join(', ')}</span>}
-        </div>
-        <p className="mt-2 text-sm leading-relaxed text-slate-400">{e.description}</p>
-        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-          {e.provides.map((p) => (
-            <span key={p} className="rounded border border-ink-600 px-2 py-0.5 text-slate-300">{p}</span>
-          ))}
-          {source && (
-            <a href={source} className="ml-1 text-slate-400 hover:text-white">Source</a>
-          )}
-        </div>
-        <details className="mt-3 text-xs text-slate-500">
-          <summary className="cursor-pointer select-none hover:text-slate-300">SHA-256</summary>
-          <code className="mt-1 block break-all font-mono text-slate-400">{e.sha256}</code>
-        </details>
-      </div>
-      {download && (
-        <div className="flex shrink-0 items-center gap-4 sm:flex-col sm:items-end sm:gap-1.5">
-          <a
-            href={download}
-            download={fileName(download)}
-            className="rounded-md border border-ink-600 px-4 py-2 text-sm font-semibold text-white hover:border-accent hover:text-accent"
-            aria-label={`Download ${e.name} ${e.version}`}
-          >
-            Download
-          </a>
-          <span className="text-xs text-slate-500">{fileName(download)} · {kilobytes(e.size)}</span>
-        </div>
-      )}
-    </li>
   );
 }
 
@@ -370,54 +288,14 @@ sudo dnf install ./portix-*.x86_64.rpm   # Fedora`}
   );
 }
 
-const THANKS = [
-  { name: 'gpui', by: 'Zed Industries', href: 'https://github.com/zed-industries/zed/tree/main/crates/gpui' },
-  { name: 'alacritty_terminal', by: 'the Alacritty project', href: 'https://github.com/alacritty/alacritty' },
-  { name: 'russh', by: 'its contributors', href: 'https://github.com/Eugeny/russh' },
-  { name: 'russh-sftp', by: 'its contributors', href: 'https://github.com/AspectUnk/russh-sftp' },
-  { name: 'Wasmtime', by: 'the Bytecode Alliance', href: 'https://github.com/bytecodealliance/wasmtime' },
-  { name: 'Tokio', by: 'the Tokio project', href: 'https://github.com/tokio-rs/tokio' },
-  { name: 'Serde', by: 'its contributors', href: 'https://github.com/serde-rs/serde' },
-];
-
-function Footer() {
-  return (
-    <footer className="border-t border-ink-600/60">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm text-slate-500 sm:px-6 md:grid-cols-[1fr_2fr]">
-        <div>
-          <p>&copy; {new Date().getFullYear()} Portix. Open source under Apache-2.0.</p>
-          <p className="mt-2">
-            The source is on{' '}
-            <a href={GITHUB} className="text-slate-300 hover:text-white">GitHub</a>.
-          </p>
-        </div>
-        <div>
-          <p>Portix is built on the work of others. Thank you to:</p>
-          <ul className="mt-3 grid gap-x-6 gap-y-2 sm:grid-cols-2">
-            {THANKS.map((t) => (
-              <li key={t.name}>
-                <a href={t.href} className="text-slate-300 hover:text-white">{t.name}</a> by {t.by}
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 export default function App() {
   const { release, failed } = useRelease();
   return (
-    <div className="min-h-screen">
-      <Header />
-      <main>
-        <Hero release={release} />
-        <Features />
-        <Extensions />
-        <Download release={release} failed={failed} />
-      </main>
-      <Footer />
-    </div>
+    <Shell page="home">
+      <Hero release={release} />
+      <Features />
+      <Extensions />
+      <Download release={release} failed={failed} />
+    </Shell>
   );
 }

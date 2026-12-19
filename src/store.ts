@@ -15,6 +15,8 @@ export type Extension = {
   sha256: string;
   size: number;
   provides: string[];
+  /** The oldest Portix it works in. */
+  min_portix?: string;
 };
 
 export async function storeExtensions(): Promise<Extension[]> {
